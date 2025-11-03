@@ -5,6 +5,7 @@ export { default as ManagePosts } from './ManagePosts';
 export { default as CreatePost } from './CreatePost';
 export { default as EditPost } from './EditPost';
 export { default as ManageComments } from './ManageComments';
+export { default as ManageMessages } from './ManageMessages';
 export { default as ManageSubscribers } from './ManageSubscribers';
 export { default as ManagePodcasts } from './ManagePodcasts';
 export { default as CreatePodcast } from './CreatePodcast';

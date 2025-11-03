@@ -19,11 +19,11 @@ import {
   CreateProduct,
   EditProduct,
   ManageComments,
+  ManageMessages,
   ManageSubscribers,
   Settings,
   MediaLibraryPage,
 } from '../pages/admin';
-import ManageMessages from '../pages/admin/ManageMessages';
 
 export default function AdminRoutes() {
   return (
