@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { X, Check, Trash2, MessageSquare, Mail, CheckCheck } from 'lucide-react';
+import { X, Check, Trash2, MessageSquare, Mail, CheckCheck, Inbox } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import {
   markAsRead,
@@ -51,6 +51,8 @@ const NotificationPopup = ({ isOpen, onClose, notifications }) => {
         return <MessageSquare size={20} className="text-blue-600" />;
       case 'subscriber':
         return <Mail size={20} className="text-green-600" />;
+      case 'contact_message':
+        return <Inbox size={20} className="text-purple-600" />;
       default:
         return <MessageSquare size={20} className="text-gray-600" />;
     }

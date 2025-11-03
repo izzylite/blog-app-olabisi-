@@ -504,7 +504,7 @@ exports.onContactMessageCreated = onDocumentCreated('contact_messages/{messageId
         subject: messageData.subject,
       },
       read: false,
-      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+      created_at: admin.firestore.FieldValue.serverTimestamp(),
       link: `/admin/messages/${messageId}`,
     });
 
