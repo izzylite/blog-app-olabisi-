@@ -1,0 +1,52 @@
+rules_version = '2';
+
+// Firebase Storage Security Rules
+// These rules allow public read access and authenticated write access
+// to specific storage buckets for the blog application
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    
+    // Media bucket - General media files (images, audio, video, documents)
+    // Public read, Authenticated write
+    match /media/{allPaths=**} {
+      allow read: if true; // Anyone can read/download
+      allow write: if request.auth != null; // Only authenticated users can upload/delete
+    }
+    
+    // Blog images - Featured images and blog post images
+    // Public read, Authenticated write
+    match /blog-images/{allPaths=**} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+    
+    // Podcasts - Podcast cover images and audio files
+    // Public read, Authenticated write
+    match /podcasts/{allPaths=**} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+    
+    // Books - Book cover images
+    // Public read, Authenticated write
+    match /books/{allPaths=**} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+    
+    // Products - Product images
+    // Public read, Authenticated write
+    match /products/{allPaths=**} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+    
+    // Default: Deny all other paths
+    // This ensures security for any paths not explicitly defined above
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
+
