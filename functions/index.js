@@ -470,14 +470,36 @@ exports.getEmailQueueStats = onCall(async (request) => {
   }
 
   try {
+    console.log('Fetching email queue stats...');
     const stats = await getQueueStats();
+    console.log('Queue stats retrieved successfully:', stats);
+
     return {
       success: true,
       data: stats,
     };
   } catch (error) {
     console.error('Error getting queue stats:', error);
-    throw new HttpsError('internal', error.message);
+    console.error('Error stack:', error.stack);
+
+    // Return a more user-friendly error with default stats
+    return {
+      success: false,
+      error: error.message,
+      data: {
+        queue: {
+          pending: 0,
+          sent: 0,
+          failed: 0,
+        },
+        today: {
+          sent: 0,
+          failed: 0,
+          limit: 500,
+          remaining: 500,
+        },
+      },
+    };
   }
 });
 

@@ -22,12 +22,33 @@ const EmailQueueStatus = () => {
       setLoading(true);
       const getStats = httpsCallable(functions, 'getEmailQueueStats');
       const result = await getStats();
-      
+
+      // Handle both success and error cases
       if (result.data.success) {
         setStats(result.data.data);
+      } else if (result.data.data) {
+        // Function returned error but with default stats
+        setStats(result.data.data);
+        console.warn('Queue stats returned with error:', result.data.error);
       }
     } catch (error) {
       console.error('Error fetching queue stats:', error);
+
+      // Set default stats on error
+      setStats({
+        queue: {
+          pending: 0,
+          sent: 0,
+          failed: 0,
+        },
+        today: {
+          sent: 0,
+          failed: 0,
+          limit: 500,
+          remaining: 500,
+        },
+      });
+
       toast.error('Failed to fetch queue statistics');
     } finally {
       setLoading(false);

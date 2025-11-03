@@ -282,28 +282,47 @@ const processQueue = async () => {
  */
 const getQueueStats = async () => {
   const db = admin.firestore();
-  
-  const [pendingSnapshot, sentSnapshot, failedSnapshot] = await Promise.all([
-    db.collection('email_queue').where('status', '==', 'pending').count().get(),
-    db.collection('email_queue').where('status', '==', 'sent').count().get(),
-    db.collection('email_queue').where('status', '==', 'failed').count().get(),
-  ]);
-  
-  const dailyStats = await getDailyStats();
-  
-  return {
-    queue: {
-      pending: pendingSnapshot.data().count,
-      sent: sentSnapshot.data().count,
-      failed: failedSnapshot.data().count,
-    },
-    today: {
-      sent: dailyStats.sent_count,
-      failed: dailyStats.failed_count,
-      limit: dailyStats.daily_limit,
-      remaining: dailyStats.daily_limit - dailyStats.sent_count,
-    },
-  };
+
+  try {
+    // Use count aggregation queries
+    const [pendingSnapshot, sentSnapshot, failedSnapshot] = await Promise.all([
+      db.collection('email_queue').where('status', '==', 'pending').count().get(),
+      db.collection('email_queue').where('status', '==', 'sent').count().get(),
+      db.collection('email_queue').where('status', '==', 'failed').count().get(),
+    ]);
+
+    const dailyStats = await getDailyStats();
+
+    return {
+      queue: {
+        pending: pendingSnapshot.data().count,
+        sent: sentSnapshot.data().count,
+        failed: failedSnapshot.data().count,
+      },
+      today: {
+        sent: dailyStats.sent_count || 0,
+        failed: dailyStats.failed_count || 0,
+        limit: dailyStats.daily_limit || 500,
+        remaining: (dailyStats.daily_limit || 500) - (dailyStats.sent_count || 0),
+      },
+    };
+  } catch (error) {
+    console.error('Error getting queue stats:', error);
+    // Return default stats if there's an error
+    return {
+      queue: {
+        pending: 0,
+        sent: 0,
+        failed: 0,
+      },
+      today: {
+        sent: 0,
+        failed: 0,
+        limit: 500,
+        remaining: 500,
+      },
+    };
+  }
 };
 
 module.exports = {
