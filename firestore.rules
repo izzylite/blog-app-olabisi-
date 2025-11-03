@@ -87,6 +87,14 @@ service cloud.firestore {
       allow update: if request.auth != null;
       allow delete: if request.auth != null;
     }
+
+    // Contact messages: public create, authenticated read/update/delete
+    match /contact_messages/{messageId} {
+      allow create: if true; // Anyone can submit a contact form
+      allow read: if request.auth != null; // Only admin can read messages
+      allow update: if request.auth != null; // Only admin can mark as read/replied
+      allow delete: if request.auth != null; // Only admin can delete messages
+    }
   }
 }
 

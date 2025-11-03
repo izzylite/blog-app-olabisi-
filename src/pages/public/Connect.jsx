@@ -17,6 +17,7 @@ import {
 import { cn } from '../../services/utils/cn';
 import { getSettings } from '../../services/firebaseSettings';
 import { subscribeToNewsletter } from '../../services/firebaseNewsletter';
+import { submitContactMessage } from '../../services/firebaseContactMessages';
 import Loader from '../../components/common/Loader';
 import { toast } from 'react-toastify';
 
@@ -115,17 +116,30 @@ const Connect = () => {
 
     setIsSubmitting(true);
 
-    // Simulate API call
-    setTimeout(() => {
-      setIsSubmitting(false);
+    try {
+      // Submit message to Firebase
+      await submitContactMessage({
+        name: formData.name,
+        email: formData.email,
+        subject: formData.subject,
+        message: formData.message,
+      });
+
+      // Show success message
       setSubmitSuccess(true);
       setFormData({ name: '', email: '', subject: '', message: '' });
+      toast.success('Message sent successfully! I\'ll get back to you soon.');
 
       // Reset success message after 5 seconds
       setTimeout(() => {
         setSubmitSuccess(false);
       }, 5000);
-    }, 1500);
+    } catch (error) {
+      console.error('Error submitting contact form:', error);
+      toast.error(error.message || 'Failed to send message. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   // Extract settings with defaults

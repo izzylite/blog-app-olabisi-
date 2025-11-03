@@ -23,6 +23,7 @@ import {
   Settings,
   MediaLibraryPage,
 } from '../pages/admin';
+import ManageMessages from '../pages/admin/ManageMessages';
 
 export default function AdminRoutes() {
   return (
@@ -58,6 +59,7 @@ export default function AdminRoutes() {
 
           {/* Engagement */}
           <Route path="comments" element={<ManageComments />} />
+          <Route path="messages" element={<ManageMessages />} />
           <Route path="subscribers" element={<ManageSubscribers />} />
 
           {/* Media & Settings */}

@@ -481,3 +481,63 @@ exports.getEmailQueueStats = onCall(async (request) => {
   }
 });
 
+/**
+ * Trigger when a contact message is created
+ * Creates admin notification and sends email alert
+ */
+exports.onContactMessageCreated = onDocumentCreated('contact_messages/{messageId}', async (event) => {
+  const messageData = event.data.data();
+  const messageId = event.params.messageId;
+
+  console.log(`New contact message from: ${messageData.email}`);
+
+  try {
+    // Create admin notification
+    await admin.firestore().collection('notifications').add({
+      type: 'contact_message',
+      title: 'New Contact Message',
+      message: `${messageData.name} sent you a message: "${messageData.subject}"`,
+      data: {
+        messageId: messageId,
+        name: messageData.name,
+        email: messageData.email,
+        subject: messageData.subject,
+      },
+      read: false,
+      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+      link: `/admin/messages/${messageId}`,
+    });
+
+    console.log('Admin notification created for contact message');
+
+    // Add email to queue for admin notification
+    await admin.firestore().collection('email_queue').add({
+      to: process.env.ADMIN_EMAIL || 'admin@example.com',
+      subject: `New Contact Message: ${messageData.subject}`,
+      html: `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+          <h2 style="color: #570021;">New Contact Message</h2>
+          <div style="background: #f5f2f2; padding: 20px; border-radius: 8px; margin: 20px 0;">
+            <p><strong>From:</strong> ${messageData.name}</p>
+            <p><strong>Email:</strong> <a href="mailto:${messageData.email}">${messageData.email}</a></p>
+            <p><strong>Subject:</strong> ${messageData.subject}</p>
+            <p><strong>Message:</strong></p>
+            <p style="white-space: pre-wrap;">${messageData.message}</p>
+          </div>
+          <p style="color: #666; font-size: 14px;">
+            View and reply to this message in your
+            <a href="${process.env.SITE_URL || 'https://olabisi-blog-app.web.app'}/admin/messages/${messageId}"
+               style="color: #570021;">admin dashboard</a>.
+          </p>
+        </div>
+      `,
+      status: 'pending',
+      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+      attempts: 0,
+    });
+
+    console.log('Email queued for contact message notification');
+  } catch (error) {
+    console.error('Error processing contact message:', error);
+  }
+});
